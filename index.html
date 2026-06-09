@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoBin AI × Despar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & TOKENS ─────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --g0: #0a1a0c;
+    --g1: #122914;
+    --g2: #1e4d24;
+    --g3: #2e7d32;
+    --g4: #4caf50;
+    --g5: #a5d6a7;
+    --g6: #e8f5e9;
+    --g7: #f1fdf2;
+    --acc: #f9a825;
+    --acc2: #ef6c00;
+    --red: #c62828;
+    --red-l: #ffebee;
+    --warn: #f57f17;
+    --warn-l: #fff8e1;
+    --ok: #2e7d32;
+    --ok-l: #e8f5e9;
+    --white: #ffffff;
+    --ink: #1a2e1b;
+    --muted: #5a7a5c;
+    --border: #d0e8d2;
+    --card: #ffffff;
+    --sidebar-w: 240px;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(10,26,12,.10);
+    --shadow-lg: 0 12px 48px rgba(10,26,12,.16);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--g7);
+    color: var(--ink);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--g0);
+    min-height: 100vh;
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    padding: 0 0 24px;
+  }
+
+  .sidebar-logo {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .logo-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .logo-name {
+    font-family: 'DM Serif Display', serif;
+    color: var(--white);
+    font-size: 1.3rem;
+    margin-top: 6px;
+    line-height: 1.1;
+  }
+  .logo-name span { color: var(--g4); }
+  .logo-sub {
+    font-size: .7rem;
+    color: var(--g5);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-top: 4px;
+  }
+
+  .sidebar-nav { padding: 16px 10px; flex: 1; }
+  .nav-section-label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: rgba(255,255,255,.3);
+    padding: 12px 10px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: rgba(255,255,255,.6);
+    font-size: .88rem;
+    font-weight: 500;
+    transition: all .2s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.06); color: var(--white); }
+  .nav-item.active { background: var(--g3); color: var(--white); }
+  .nav-item .icon { font-size: 1.1rem; width: 22px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--acc);
+    color: var(--g0);
+    font-size: .65rem;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 2px 7px;
+  }
+
+  .sidebar-user {
+    margin: 0 10px;
+    padding: 12px;
+    background: rgba(255,255,255,.06);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--g3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: .82rem; color: var(--white); font-weight: 500; }
+  .user-eco { font-size: .7rem; color: var(--g4); }
+
+  /* ── MAIN ────────────────────────────────────────────── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 32px 36px;
+    max-width: calc(100vw - var(--sidebar-w));
+  }
+
+  /* page sections */
+  .page { display: none; animation: fadeUp .35s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TOP BAR ─────────────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--g0);
+    line-height: 1.1;
+  }
+  .page-subtitle { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: all .2s;
+  }
+  .btn-primary { background: var(--g3); color: var(--white); }
+  .btn-primary:hover { background: var(--g2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(46,125,50,.3); }
+  .btn-outline { background: transparent; color: var(--g3); border: 1.5px solid var(--g3); }
+  .btn-outline:hover { background: var(--g6); }
+  .btn-sm { padding: 6px 12px; font-size: .78rem; }
+
+  /* ── CARDS ───────────────────────────────────────────── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .card-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--g0);
+    line-height: 1;
+  }
+  .card-delta {
+    font-size: .8rem;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .delta-pos { color: var(--ok); }
+  .delta-neg { color: var(--red); }
+
+  /* ── GRID HELPERS ───────────────────────────────────── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .grid-12 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
+
+  /* ── STAT CARDS ─────────────────────────────────────── */
+  .stat-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 14px;
+  }
+  .ic-green { background: var(--ok-l); }
+  .ic-warn  { background: var(--warn-l); }
+  .ic-red   { background: var(--red-l); }
+  .ic-acc   { background: #fff8e1; }
+
+  /* ── ACTIVITY FEED ──────────────────────────────────── */
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--g6);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .act-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .act-text { font-size: .85rem; color: var(--ink); font-weight: 500; }
+  .act-time { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── BAR CHART (pure CSS) ───────────────────────────── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 120px; margin-top: 12px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar {
+    width: 100%; border-radius: 6px 6px 0 0;
+    background: var(--g4);
+    transition: height .6s cubic-bezier(.34,1.56,.64,1);
+    min-height: 4px;
+  }
+  .bar.muted { background: var(--g5); }
+  .bar-label { font-size: .68rem; color: var(--muted); text-align: center; }
+  .bar-val { font-size: .72rem; font-weight: 600; color: var(--g2); }
+
+  /* ── DONUT CHART ────────────────────────────────────── */
+  .donut-wrap { position: relative; display: flex; justify-content: center; }
+  .donut-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+  .donut-pct {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--g0);
+    line-height: 1;
+  }
+  .donut-lbl { font-size: .7rem; color: var(--muted); }
+
+  /* ── PRODUCT TABLE ──────────────────────────────────── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--g7);
+    color: var(--muted);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--g6);
+    vertical-align: middle;
+  }
+  tr:hover td { background: var(--g7); }
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+  }
+  .tag-red   { background: var(--red-l);  color: var(--red); }
+  .tag-warn  { background: var(--warn-l); color: var(--warn); }
+  .tag-ok    { background: var(--ok-l);   color: var(--ok); }
+  .tag-grey  { background: #f0f0f0; color: #666; }
+
+  /* category dot */
+  .cat { display: flex; align-items: center; gap: 7px; }
+  .cat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── PROGRESS BAR ───────────────────────────────────── */
+  .progress-bar-wrap { background: var(--g6); border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: var(--g3); transition: width 1s ease; }
+
+  /* ── BIN CARDS ──────────────────────────────────────── */
+  .bin-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: all .25s;
+  }
+  .bin-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .bin-icon { font-size: 2.8rem; margin-bottom: 10px; }
+  .bin-name { font-weight: 700; font-size: 1rem; color: var(--g0); margin-bottom: 4px; }
+  .bin-status { font-size: .78rem; color: var(--muted); }
+  .bin-fill-bar { margin-top: 12px; }
+  .bin-fill-label { display: flex; justify-content: space-between; font-size: .75rem; margin-bottom: 4px; color: var(--muted); }
+
+  /* ── NOTIFICATION LIST ──────────────────────────────── */
+  .notif {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--g6);
+    animation: fadeUp .4s ease;
+  }
+  .notif:last-child { border-bottom: none; }
+  .notif-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .notif-title { font-size: .88rem; font-weight: 600; color: var(--ink); }
+  .notif-body  { font-size: .8rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .notif-time  { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+  .notif-unread .notif-title::after {
+    content: '';
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--g3);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* ── BADGE / ECO SCORE ──────────────────────────────── */
+  .eco-score-ring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 4px; }
+  .badge-item {
+    text-align: center;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    transition: all .2s;
+  }
+  .badge-item.earned { background: var(--g6); border-color: var(--g4); }
+  .badge-item.locked { opacity: .4; }
+  .badge-emoji { font-size: 1.8rem; }
+  .badge-name  { font-size: .7rem; font-weight: 600; color: var(--g2); margin-top: 6px; }
+
+  /* ── RICETTE CARD ───────────────────────────────────── */
+  .recipe-card {
+    background: linear-gradient(135deg, var(--g1) 0%, var(--g2) 100%);
+    border-radius: var(--radius);
+    padding: 22px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .2s;
+  }
+  .recipe-card:hover { transform: translateY(-3px); }
+  .recipe-card::before {
+    content: attr(data-emoji);
+    position: absolute;
+    right: -10px; bottom: -10px;
+    font-size: 5rem;
+    opacity: .15;
+  }
+  .recipe-time { font-size: .72rem; color: var(--g5); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+  .recipe-name { font-family: 'DM Serif Display', serif; font-size: 1.25rem; margin-bottom: 6px; }
+  .recipe-ing  { font-size: .78rem; color: var(--g5); }
+
+  /* ── MODAL ──────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+    animation: fadeUp .3s ease;
+  }
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    color: var(--g0);
+  }
+  .modal p { font-size: .88rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--g7);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--g3); background: #fff; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ── LEADERBOARD ────────────────────────────────────── */
+  .leaderboard-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--g6);
+  }
+  .leaderboard-item:last-child { border-bottom: none; }
+  .lb-rank {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rank-1 { background: #FFF8E1; color: #F9A825; }
+  .rank-2 { background: #ECEFF1; color: #607D8B; }
+  .rank-3 { background: #FBE9E7; color: #BF360C; }
+  .rank-n { background: var(--g6); color: var(--muted); }
+  .lb-name { flex: 1; font-size: .88rem; font-weight: 500; }
+  .lb-score { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--g2); }
+  .lb-unit { font-size: .7rem; color: var(--muted); }
+
+  /* ── RFID SCAN ANIMATION ────────────────────────────── */
+  .rfid-scan {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--g4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    margin: 0 auto 16px;
+  }
+  .rfid-scan::before {
+    content: '';
+    position: absolute;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 2px solid var(--g4);
+    animation: ping 1.5s ease infinite;
+  }
+  .rfid-scan::after {
+    content: '';
+    position: absolute;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 1px solid var(--g5);
+    animation: ping 1.5s ease .4s infinite;
+  }
+  @keyframes ping {
+    0%   { transform: scale(1); opacity: .6; }
+    100% { transform: scale(1.3); opacity: 0; }
+  }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--g0);
+    color: var(--white);
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: .88rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all .3s;
+    pointer-events: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--g5); border-radius: 99px; }
+
+  /* section divider */
+  .section-divider { margin: 28px 0 20px; border-top: 1px solid var(--border); }
+  .sec-label { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 14px; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-icon { font-size: 3rem; margin-bottom: 10px; }
+
+  /* search bar */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 16px;
+    flex: 1;
+    max-width: 320px;
+  }
+  .search-bar input {
+    border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem; color: var(--ink);
+    outline: none; width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ SIDEBAR ════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">♻️</div>
+    <div class="logo-name">EcoBin <span>AI</span></div>
+    <div class="logo-sub">× Despar Platform</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principale</div>
+    <div class="nav-item active" data-page="dashboard">
+      <span class="icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="inventario">
+      <span class="icon">📦</span> Inventario
+      <span class="nav-badge">24</span>
+    </div>
+    <div class="nav-item" data-page="scadenze">
+      <span class="icon">⏰</span> Scadenze
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" data-page="ricette">
+      <span class="icon">🍝</span> Anti-Spreco
+    </div>
+
+    <div class="nav-section-label">Smart Bin</div>
+    <div class="nav-item" data-page="bidoni">
+      <span class="icon">🗑️</span> Bidoni RFID
+    </div>
+    <div class="nav-item" data-page="notifiche">
+      <span class="icon">🔔</span> Notifiche
+      <span class="nav-badge">5</span>
+    </div>
+
+    <div class="nav-section-label">Sostenibilità</div>
+    <div class="nav-item" data-page="profilo">
+      <span class="icon">🌱</span> Profilo Eco
+    </div>
+    <!-- <div class="nav-item" data-page="classifica">
+      <span class="icon">🏆</span> Classifica
+    </div> -->
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="avatar">👤</div>
+    <div>
+      <div class="user-name">Giulia Bandiera</div>
+      <div class="user-eco">🌿 Livello: Eco Hero</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════ MAIN ═══════ -->
+<main class="main">
+
+  <!-- ─── DASHBOARD ──────────────────────────────────── -->
+  <section class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Buongiorno Giulia👋</div>
+        <div class="page-subtitle">Mercoledì 19 Maggio 2025 · Hai 3 prodotti in scadenza questa settimana</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline" onclick="openModal('modal-scan')">📷 Scansiona</button>
+        <button class="btn btn-primary" onclick="openModal('modal-add')">+ Aggiungi Prodotto</button>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="stat-icon ic-green">📦</div>
+        <div class="card-title">Prodotti in Casa</div>
+        <div class="card-value">24</div>
+        <div class="card-delta delta-pos">↑ +3 questa settimana</div>
+      </div>
+      <div class="card">
+        <div class="stat-icon ic-warn">⏰</div>
+        <div class="card-title">In Scadenza (7 gg)</div>
+        <div class="card-value" style="color:var(--warn)">3</div>
+        <div class="card-delta delta-neg">⚠️ Attenzione</div>
+      </div>
+      <div class="card">
+        <div class="stat-icon ic-green">♻️</div>
+        <div class="card-title">Differenziata Corretta</div>
+        <div class="card-value">87%</div>
+        <div class="card-delta delta-pos">↑ +5% vs mese scorso</div>
+      </div>
+      <div class="card">
+        <div class="stat-icon ic-acc">🌱</div>
+        <div class="card-title">Punteggio Eco</div>
+        <div class="card-value" style="color:var(--g3)">1.240</div>
+        <div class="card-delta delta-pos">↑ Rango #4 nel quartiere</div>
+      </div>
+    </div>
+
+    <div class="grid-21" style="margin-bottom:20px;">
+      <!-- Consumo mensile -->
+      <div class="card">
+        <div class="card-title">Prodotti Consumati – Ultimi 6 Mesi</div>
+        <div class="bar-chart" id="bar-chart-main">
+          <!-- generated by JS -->
+        </div>
+      </div>
+      <!-- Spreco risparmiato -->
+      <div class="card" style="text-align:center;">
+        <div class="card-title">Spreco Evitato</div>
+        <div class="donut-wrap" style="margin-top:8px;">
+          <svg width="130" height="130" viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="52" fill="none" stroke="#e8f5e9" stroke-width="14"/>
+            <circle cx="65" cy="65" r="52" fill="none" stroke="#2e7d32" stroke-width="14"
+              stroke-dasharray="326.7" stroke-dashoffset="82.5"
+              stroke-linecap="round" transform="rotate(-90 65 65)"/>
+          </svg>
+          <div class="donut-center">
+            <div class="donut-pct">75%</div>
+            <div class="donut-lbl">salvato</div>
+          </div>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:8px;">
+          Questo mese hai evitato <strong style="color:var(--g2)">2.1 kg</strong> di spreco alimentare
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Attività recente -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px;">Attività Recente</div>
+        <div class="activity-item">
+          <div class="act-icon ic-green">📦</div>
+          <div><div class="act-text">Yogurt Despar aggiunto all'inventario</div><div class="act-time">Oggi, 09:32</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-icon" style="background:var(--red-l);">🗑️</div>
+          <div><div class="act-text">Lattina conferita nel bidone Alluminio ✓</div><div class="act-time">Ieri, 20:15</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-icon" style="background:var(--warn-l);">⏰</div>
+          <div><div class="act-text">Alert: Latte Despar scade tra 2 giorni</div><div class="act-time">Ieri, 08:00</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-icon" style="background:#e3f2fd;">🍝</div>
+          <div><div class="act-text">Ricetta suggerita: Pasta al forno</div><div class="act-time">2 gg fa</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-icon ic-green">♻️</div>
+          <div><div class="act-text">Obiettivo settimanale raggiunto! +50 punti</div><div class="act-time">3 gg fa</div></div>
+        </div>
+      </div>
+      <!-- Differenziata per tipo -->
+      <div class="card">
+        <div class="card-title">Raccolta Differenziata per Categoria</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+              <span>🔵 Plastica</span><span style="font-weight:600;">92%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:92%; background:#1565c0"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+              <span>🟢 Vetro</span><span style="font-weight:600;">88%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:88%;background:#4caf50"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+              <span>🟡 Carta</span><span style="font-weight:600;">95%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:95%;background:#ffeb3b"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+              <span>🟤 Organico</span><span style="font-weight:600;">72%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:72%;background:#795548"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+              <span>⚫ Alluminio</span><span style="font-weight:600;">80%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:80%;background:#546e7a"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── INVENTARIO ─────────────────────────────────── -->
+  <section class="page" id="page-inventario">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Inventario</div>
+        <div class="page-subtitle">24 prodotti presenti in casa</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Cerca prodotto..." id="search-inv" oninput="filterInventory()">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openModal('modal-scan')">📷 Scansiona</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add')">+ Aggiungi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="inv-table">
+          <thead>
+            <tr>
+              <th>Prodotto</th>
+              <th>Categoria</th>
+              <th>Marca</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Smaltimento</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="inv-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SCADENZE ───────────────────────────────────── -->
+  <section class="page" id="page-scadenze">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Scadenze</div>
+        <div class="page-subtitle">Monitora i prodotti in scadenza e riduci gli sprechi</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="card" style="border-left: 4px solid var(--red);">
+        <div class="card-title">⚠️ Urgente (≤ 2 giorni)</div>
+        <div class="card-value" style="color:var(--red)">1</div>
+      </div>
+      <div class="card" style="border-left: 4px solid var(--warn);">
+        <div class="card-title">⏰ Questa Settimana (≤ 7 gg)</div>
+        <div class="card-value" style="color:var(--warn)">2</div>
+      </div>
+      <div class="card" style="border-left: 4px solid var(--g3);">
+        <div class="card-title">✅ Questo Mese</div>
+        <div class="card-value">8</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Prodotti da Consumare Presto</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Prodotto</th><th>Scadenza</th><th>Giorni Rimanenti</th><th>Urgenza</th><th>Ricetta Suggerita</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Latte Fresco Despar</strong></td>
+              <td>17 Mag 2025</td>
+              <td><strong style="color:var(--red)">2 giorni</strong></td>
+              <td><span class="tag tag-red">⚠️ Urgente</span></td>
+              <td><button class="btn btn-sm btn-outline" onclick="navigate('ricette')">🍮 Crema Pasticcera</button></td>
+            </tr>
+            <tr>
+              <td><strong>Yogurt Bianco Despar</strong></td>
+              <td>19 Mag 2025</td>
+              <td><strong style="color:var(--warn)">4 giorni</strong></td>
+              <td><span class="tag tag-warn">⏰ Presto</span></td>
+              <td><button class="btn btn-sm btn-outline" onclick="navigate('ricette')">🫐 Smoothie Frutti</button></td>
+            </tr>
+            <tr>
+              <td><strong>Mozzarella Despar</strong></td>
+              <td>21 Mag 2025</td>
+              <td><strong style="color:var(--warn)">6 giorni</strong></td>
+              <td><span class="tag tag-warn">⏰ Presto</span></td>
+              <td><button class="btn btn-sm btn-outline" onclick="navigate('ricette')">🍕 Pizza Margherita</button></td>
+            </tr>
+            <tr>
+              <td><strong>Panna da Cucina</strong></td>
+              <td>28 Mag 2025</td>
+              <td>13 giorni</td>
+              <td><span class="tag tag-ok">✅ OK</span></td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── RICETTE ANTI-SPRECO ────────────────────────── -->
+  <section class="page" id="page-ricette">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Anti-Spreco</div>
+        <div class="page-subtitle">Ricette intelligenti basate sui tuoi prodotti in scadenza</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px; background: linear-gradient(135deg,#e8f5e9,#f1fdf2); border:none;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="font-size:2.5rem;">🧠</div>
+        <div>
+          <div style="font-weight:700;font-size:1rem;color:var(--g0);">Hai 3 prodotti in scadenza</div>
+          <div style="font-size:.85rem;color:var(--muted);margin-top:3px;">Latte · Yogurt · Mozzarella — ecco come usarli tutti!</div>
+        </div>
+        <button class="btn btn-primary" style="margin-left:auto;" onclick="showToast('🍝 Nuove ricette generate!')">Genera Ricette AI</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="recipe-card" data-emoji="🍝" onclick="showToast('📖 Ricetta aperta!')">
+        <div class="recipe-time">⏱ 25 min · Difficoltà: Facile</div>
+        <div class="recipe-name">Pasta al Forno</div>
+        <div class="recipe-ing">Usa: Mozzarella · Pomodoro · Pasta</div>
+      </div>
+      <div class="recipe-card" data-emoji="🍮" onclick="showToast('📖 Ricetta aperta!')">
+        <div class="recipe-time">⏱ 15 min · Difficoltà: Facile</div>
+        <div class="recipe-name">Crema Pasticcera</div>
+        <div class="recipe-ing">Usa: Latte · Uova · Zucchero</div>
+      </div>
+      <div class="recipe-card" data-emoji="🫐" onclick="showToast('📖 Ricetta aperta!')">
+        <div class="recipe-time">⏱ 5 min · Difficoltà: Molto Facile</div>
+        <div class="recipe-name">Smoothie Frutti di Bosco</div>
+        <div class="recipe-ing">Usa: Yogurt · Frutti di bosco · Miele</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Altre Idee</div>
+      <div class="grid-2">
+        <div class="recipe-card" data-emoji="🥗" onclick="showToast('📖 Ricetta aperta!')">
+          <div class="recipe-time">⏱ 10 min · Difficoltà: Facile</div>
+          <div class="recipe-name">Insalata Caprese</div>
+          <div class="recipe-ing">Usa: Mozzarella · Pomodoro · Basilico</div>
+        </div>
+        <div class="recipe-card" data-emoji="🧁" onclick="showToast('📖 Ricetta aperta!')">
+          <div class="recipe-time">⏱ 40 min · Difficoltà: Media</div>
+          <div class="recipe-name">Torta allo Yogurt</div>
+          <div class="recipe-ing">Usa: Yogurt · Farina · Uova · Limone</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── BIDONI RFID ────────────────────────────────── -->
+  <section class="page" id="page-bidoni">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Bidoni Smart RFID</div>
+        <div class="page-subtitle">Monitoraggio in tempo reale dei tuoi contenitori intelligenti</div>
+      </div>
+      <button class="btn btn-primary" onclick="simulateScan()">📡 Simula Scansione RFID</button>
+    </div>
+
+    <!-- Scanner simulato -->
+    <div class="card" style="margin-bottom:20px;text-align:center;" id="rfid-panel">
+      <div class="rfid-scan" id="rfid-anim">📡</div>
+      <div style="font-size:1rem;font-weight:600;color:var(--g0);" id="rfid-status">Sistema RFID Attivo</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:4px;" id="rfid-sub">In attesa di un prodotto...</div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="bin-card" style="border-color:#90caf9;">
+        <div class="bin-icon">🔵</div>
+        <div class="bin-name">Plastica & Metalli</div>
+        <div class="bin-status">Connesso · Ultima lettura: 2h fa</div>
+        <div class="bin-fill-bar">
+          <div class="bin-fill-label"><span>Riempimento</span><span>65%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:65%;background:#1565c0;"></div></div>
+        </div>
+        <div style="margin-top:12px;font-size:.78rem;color:var(--muted);">Prodotti conferiti oggi: <strong>3</strong></div>
+      </div>
+      <div class="bin-card" style="border-color:#4db6ac;">
+        <div class="bin-icon">🟢</div>
+        <div class="bin-name">Vetro</div>
+        <div class="bin-status">Connesso · Ultima lettura: 30 min fa</div>
+        <div class="bin-fill-bar">
+          <div class="bin-fill-label"><span>Riempimento</span><span>30%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:30%;background:#009688;"></div></div>
+        </div>
+        <div style="margin-top:12px;font-size:.78rem;color:var(--muted);">Prodotti conferiti oggi: <strong>1</strong></div>
+      </div>
+      <div class="bin-card" style="border-color:#ffd54f;">
+        <div class="bin-icon">🟡</div>
+        <div class="bin-name">Carta & Cartone</div>
+        <div class="bin-status">Connesso · Ultima lettura: 1h fa</div>
+        <div class="bin-fill-bar">
+          <div class="bin-fill-label"><span>Riempimento</span><span>80%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:80%;background:#ffeb3b"></div></div>
+        </div>
+        <div style="margin-top:12px;font-size:.78rem;color:var(--muted);">Prodotti conferiti oggi: <strong>4</strong></div>
+      </div>
+      <div class="bin-card" style="border-color:#a1887f;">
+        <div class="bin-icon">🟤</div>
+        <div class="bin-name">Organico / Umido</div>
+        <div class="bin-status">Connesso · Ultima lettura: 4h fa</div>
+        <div class="bin-fill-bar">
+          <div class="bin-fill-label"><span>Riempimento</span><span>45%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:45%;background:#795548;"></div></div>
+        </div>
+        <div style="margin-top:12px;font-size:.78rem;color:var(--muted);">Prodotti conferiti oggi: <strong>2</strong></div>
+      </div>
+      <div class="bin-card" style="border-color:#b0bec5;">
+        <div class="bin-icon">⚫</div>
+        <div class="bin-name">Indifferenziato</div>
+        <div class="bin-status">Connesso · Ultima lettura: 6h fa</div>
+        <div class="bin-fill-bar">
+          <div class="bin-fill-label"><span>Riempimento</span><span>20%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:20%;background:#546e7a;"></div></div>
+        </div>
+        <div style="margin-top:12px;font-size:.78rem;color:var(--muted);">Prodotti conferiti oggi: <strong>0</strong></div>
+      </div>
+      <div class="bin-card" style="border-color:var(--g4); background:var(--g6);">
+        <div class="bin-icon">➕</div>
+        <div class="bin-name">Aggiungi Bidone</div>
+        <div class="bin-status" style="cursor:pointer;" onclick="showToast('⚙️ Configurazione bidone in arrivo!')">Configura nuovo dispositivo RFID</div>
+        <button class="btn btn-outline btn-sm" style="margin-top:16px;" onclick="showToast('📡 Ricerca dispositivi RFID...')">🔍 Cerca Dispositivi</button>
+      </div>
+    </div>
+
+    <!-- Log conferimenti -->
+    <div class="card">
+      <div class="sec-label">Log Conferimenti Odierni</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Orario</th><th>Prodotto</th><th>Bidone</th><th>Esito</th></tr></thead>
+          <tbody>
+            <tr><td>14:22</td><td>Bottiglia Acqua Despar (PET)</td><td>🔵 Plastica</td><td><span class="tag tag-ok">✅ Corretto</span></td></tr>
+            <tr><td>13:05</td><td>Scatola Pasta Despar (Carta)</td><td>🟡 Carta</td><td><span class="tag tag-ok">✅ Corretto</span></td></tr>
+            <tr><td>11:48</td><td>Barattolo Vetro (Sugo)</td><td>🔵 Plastica</td><td><span class="tag tag-red">❌ Errore!</span></td></tr>
+            <tr><td>10:30</td><td>Lattina Birra Despar</td><td>🔵 Plastica</td><td><span class="tag tag-ok">✅ Corretto</span></td></tr>
+            <tr><td>09:15</td><td>Buccia Banana</td><td>🟤 Organico</td><td><span class="tag tag-ok">✅ Corretto</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── NOTIFICHE ──────────────────────────────────── -->
+  <section class="page" id="page-notifiche">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Notifiche</div>
+        <div class="page-subtitle">5 notifiche non lette</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="showToast('✅ Tutte segnate come lette')">Segna tutte come lette</button>
+    </div>
+    <div class="card">
+      <div class="notif notif-unread">
+        <div class="notif-icon" style="background:var(--red-l);">⚠️</div>
+        <div>
+          <div class="notif-title">Latte Fresco Despar in scadenza!</div>
+          <div class="notif-body">Il tuo latte scade domani (17 Maggio). Consumalo presto o prepara una crema pasticcera con la nostra ricetta.</div>
+          <div class="notif-time">Oggi, 08:00</div>
+        </div>
+      </div>
+      <div class="notif notif-unread">
+        <div class="notif-icon" style="background:var(--red-l);">🗑️</div>
+        <div>
+          <div class="notif-title">Errore raccolta differenziata!</div>
+          <div class="notif-body">Hai inserito un barattolo di vetro nel bidone della plastica alle 11:48. Il vetro va nel bidone verde!</div>
+          <div class="notif-time">Oggi, 11:48</div>
+        </div>
+      </div>
+      <div class="notif notif-unread">
+        <div class="notif-icon ic-green">🏆</div>
+        <div>
+          <div class="notif-title">Nuovo badge sbloccato: "Eco Warrior"!</div>
+          <div class="notif-body">Hai effettuato 7 giorni consecutivi di raccolta differenziata corretta. Continua così!</div>
+          <div class="notif-time">Ieri, 23:59</div>
+        </div>
+      </div>
+      <div class="notif notif-unread">
+        <div class="notif-icon" style="background:#e3f2fd;">🍝</div>
+        <div>
+          <div class="notif-title">Ricetta suggerita per te</div>
+          <div class="notif-body">Hai pasta, pomodoro e mozzarella prossimi alla scadenza. Perché non prepari una pasta al forno?</div>
+          <div class="notif-time">Ieri, 18:30</div>
+        </div>
+      </div>
+      <div class="notif">
+        <div class="notif-icon" style="background:var(--g6);">📦</div>
+        <div>
+          <div class="notif-title">Yogurt Bianco Despar aggiunto</div>
+          <div class="notif-body">Il prodotto è stato registrato nell'inventario tramite scansione scontrino.</div>
+          <div class="notif-time">3 giorni fa</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PROFILO ECO ────────────────────────────────── -->
+  <section class="page" id="page-profilo">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Profilo Eco</div>
+        <div class="page-subtitle">Il tuo impatto ambientale e i tuoi traguardi</div>
+      </div>
+    </div>
+
+    <div class="grid-21" style="margin-bottom:20px;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🌱 Punti Eco Totali</div>
+          <div class="card-value" style="color:var(--g3)">1.240</div>
+          <div class="card-delta delta-pos">Livello: Eco Hero</div>
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:5px;">
+              <span>Progressione verso Expert</span><span>62%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:62%"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">♻️ CO₂ Risparmiata</div>
+          <div class="card-value" style="font-size:2rem;">8.4 kg</div>
+          <div class="card-delta delta-pos">Questo mese</div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:8px;">Equivalente a piantare <strong>0.4 alberi</strong></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🍽️ Spreco Evitato</div>
+          <div class="card-value" style="font-size:2rem;">12.3 kg</div>
+          <div class="card-delta delta-pos">Totale da Gennaio</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Streak Differenziata</div>
+          <div class="card-value" style="font-size:2rem;">🔥 7</div>
+          <div class="card-delta delta-pos">Giorni consecutivi</div>
+        </div>
+      </div>
+      <!-- Eco score gauge -->
+      <div class="card" style="text-align:center;">
+        <div class="card-title">Punteggio Sostenibilità</div>
+        <div style="margin:16px 0;">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="75" fill="none" stroke="#e8f5e9" stroke-width="18"/>
+            <circle cx="90" cy="90" r="75" fill="none" stroke="url(#g1)" stroke-width="18"
+              stroke-dasharray="471" stroke-dashoffset="118"
+              stroke-linecap="round" transform="rotate(-90 90 90)"/>
+            <defs>
+              <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#4caf50"/>
+                <stop offset="100%" style="stop-color:#1b5e20"/>
+              </linearGradient>
+            </defs>
+          </svg>
+		  <div style="margin-top:-100px;margin-bottom:70px;">
+            <div style="font-family:'DM Serif Display',serif;font-size:2.8rem;color:var(--g0);line-height:0;">75</div>
+            <div style="font-size:.8rem;color:var(--muted);line-height:4;">/ 100 punti</div>
+            <div style="font-size:.85rem;font-weight:700;color:var(--g3);line-height:0;">🌿 Eco Hero</div>
+          </div>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);">Sei nel top <strong style="color:var(--g2)">15%</strong> degli utenti Despar del tuo quartiere</div>
+      </div>
+    </div>
+	
+    <!-- Badge -->
+    <div class="card">
+      <div class="sec-label">I tuoi Badge</div>
+      <div class="badge-grid">
+        <div class="badge-item earned">
+          <div class="badge-emoji">🌱</div>
+          <div class="badge-name">Primo Passo</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">♻️</div>
+          <div class="badge-name">Riciclatore</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">⚔️</div>
+          <div class="badge-name">Eco Warrior</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">🍽️</div>
+          <div class="badge-name">Anti-Spreco</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">🔥</div>
+          <div class="badge-name">7 Giorni Streak</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="badge-emoji">🏆</div>
+          <div class="badge-name">Eco Expert</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="badge-emoji">🌍</div>
+          <div class="badge-name">Campione Verde</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="badge-emoji">💎</div>
+          <div class="badge-name">Leggenda</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="badge-emoji">🌳</div>
+          <div class="badge-name">Foresta Protetta</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════════════════════════════════ MODALS ══════ -->
+<!-- Modal Aggiungi Prodotto -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal">
+    <h3>➕ Aggiungi Prodotto</h3>
+    <p>Inserisci manualmente un prodotto nel tuo inventario Despar.</p>
+    <div class="form-group">
+      <label>Nome Prodotto</label>
+      <input type="text" placeholder="Es. Yogurt Bianco Despar">
+    </div>
+    <div class="form-group">
+      <label>Categoria</label>
+      <select>
+        <option>🥛 Latticini</option>
+        <option>🥩 Carne & Pesce</option>
+        <option>🥦 Frutta & Verdura</option>
+        <option>🍝 Pasta & Cereali</option>
+        <option>🧴 Bevande</option>
+        <option>🧹 Pulizia Casa</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Data di Scadenza</label>
+      <input type="date">
+    </div>
+    <div class="form-group">
+      <label>Tipologia Smaltimento Imballaggio</label>
+      <select>
+        <option>🔵 Plastica</option>
+        <option>🟢 Vetro</option>
+        <option>🟡 Carta / Cartone</option>
+        <option>🟤 Organico</option>
+        <option>⚫ Indifferenziato</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add')">Annulla</button>
+      <button class="btn btn-primary" onclick="addProduct()">Aggiungi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Scansiona -->
+<div class="modal-overlay" id="modal-scan">
+  <div class="modal" style="text-align:center;">
+    <h3>📷 Scansiona Prodotto</h3>
+    <p>Punta la fotocamera verso il codice a barre, QR code o avvicina il prodotto al lettore RFID.</p>
+    <div class="rfid-scan" style="margin:20px auto;">📷</div>
+    <div style="font-size:.88rem;color:var(--muted);margin-top:8px;">In attesa di scansione...</div>
+    <div class="modal-actions" style="justify-content:center;margin-top:24px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-scan')">Chiudi</button>
+      <button class="btn btn-primary" onclick="simulateBarcode()">📦 Simula Scansione</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════ JS ══════════ -->
+<script>
+// ── PRODUCTS DATA ──────────────────────────────────────
+const products = [
+  { name:"Latte Fresco Despar", cat:"🥛 Latticini", brand:"Despar", exp:"2025-05-17", smalt:"🔵 Carta", status:"red" },
+  { name:"Yogurt Bianco Despar", cat:"🥛 Latticini", brand:"Despar", exp:"2025-05-19", smalt:"🟡 Plastica", status:"warn" },
+  { name:"Mozzarella Despar", cat:"🥛 Latticini", brand:"Despar", exp:"2025-05-21", smalt:"🟡 Plastica", status:"warn" },
+  { name:"Pasta Rigatoni Barilla", cat:"🍝 Pasta", brand:"Barilla", exp:"2025-08-10", smalt:"🔵 Carta", status:"ok" },
+  { name:"Pomodori Pelati Mutti", cat:"🍅 Conserve", brand:"Mutti", exp:"2026-01-15", smalt:"⚫ Indiff.", status:"ok" },
+  { name:"Panna da Cucina Despar", cat:"🥛 Latticini", brand:"Despar", exp:"2025-05-28", smalt:"🟡 Plastica", status:"ok" },
+  { name:"Acqua Naturale Despar 1.5L", cat:"🧴 Bevande", brand:"Despar", exp:"2026-06-01", smalt:"🟡 Plastica", status:"ok" },
+  { name:"Succo Arancia Despar", cat:"🧴 Bevande", brand:"Despar", exp:"2025-07-20", smalt:"🔵 Carta", status:"ok" },
+  { name:"Prosciutto Cotto Despar", cat:"🥩 Salumi", brand:"Despar", exp:"2025-05-22", smalt:"🟡 Plastica", status:"ok" },
+  { name:"Burro Despar 250g", cat:"🥛 Latticini", brand:"Despar", exp:"2025-06-05", smalt:"🔵 Carta", status:"ok" },
+  { name:"Farina 00 Despar", cat:"🍞 Farine", brand:"Despar", exp:"2025-12-01", smalt:"🔵 Carta", status:"ok" },
+  { name:"Olio EVO Despar 1L", cat:"🫙 Condimenti", brand:"Despar", exp:"2026-03-10", smalt:"🟢 Vetro", status:"ok" },
+];
+
+function statusTag(s) {
+  if(s==="red")  return `<span class="tag tag-red">🔴 Urgente</span>`;
+  if(s==="warn") return `<span class="tag tag-warn">🟡 Presto</span>`;
+  return `<span class="tag tag-ok">✅ OK</span>`;
+}
+
+function renderInventory(list){
+  const tbody = document.getElementById('inv-tbody');
+  tbody.innerHTML = list.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.cat}</td>
+      <td>${p.brand}</td>
+      <td>${formatDate(p.exp)}</td>
+      <td>${statusTag(p.status)}</td>
+      <td>${p.smalt}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="removeProduct('${p.name}')">🗑</button></td>
+    </tr>
+  `).join('');
+}
+
+function formatDate(d){
+  const [y,m,day]=d.split('-');
+  const ms=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+  return `${parseInt(day)} ${ms[parseInt(m)-1]} ${y}`;
+}
+
+function filterInventory(){
+  const q=document.getElementById('search-inv').value.toLowerCase();
+  renderInventory(products.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));
+}
+
+function removeProduct(name){
+  showToast(`🗑️ "${name}" rimosso dall'inventario`);
+}
+
+// ── BAR CHART ─────────────────────────────────────────
+function buildBarChart(){
+  const data=[{l:"Dic",v:12},{l:"Gen",v:18},{l:"Feb",v:14},{l:"Mar",v:22},{l:"Apr",v:19},{l:"Mag",v:24,cur:true}];
+  const max=Math.max(...data.map(d=>d.v));
+  const chart=document.getElementById('bar-chart-main');
+  if(!chart) return;
+  chart.innerHTML=data.map(d=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${d.v}</div>
+      <div class="bar ${d.cur?'':'muted'}" style="height:${(d.v/max)*100}px"></div>
+      <div class="bar-label">${d.l}</div>
+    </div>`).join('');
+}
+
+// ── NAVIGATION ─────────────────────────────────────────
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  if(page==='inventario') renderInventory(products);
+  if(page==='dashboard') buildBarChart();
+}
+
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>navigate(item.dataset.page));
+});
+
+// ── MODALS ─────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ── TOAST ──────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── ADD PRODUCT ────────────────────────────────────────
+function addProduct(){
+  closeModal('modal-add');
+  showToast('✅ Prodotto aggiunto all\'inventario!');
+}
+
+// ── BARCODE SIMULATE ───────────────────────────────────
+function simulateBarcode(){
+  closeModal('modal-scan');
+  showToast('📦 Pasta Rigatoni Despar aggiunta! Scadenza: Ago 2025');
+}
+
+// ── RFID SCAN SIMULATE ─────────────────────────────────
+function simulateScan(){
+  const status=document.getElementById('rfid-status');
+  const sub=document.getElementById('rfid-sub');
+  const items=[
+    {name:'Bottiglia PET Despar', bin:'🟡 Plastica', ok:true},
+    {name:'Barattolo Vetro Sughi', bin:'🟢 Vetro', ok:true},
+    {name:'Scatola Latte Despar', bin:'🔵 Carta', ok:true},
+  ];
+  const item=items[Math.floor(Math.random()*items.length)];
+  status.textContent='📡 Scansione in corso...';
+  sub.textContent='Rilevamento prodotto...';
+  setTimeout(()=>{
+    status.textContent=`✅ ${item.name}`;
+    sub.textContent=`Conferire nel bidone: ${item.bin}`;
+    showToast(`✅ ${item.name} → ${item.bin} · +10 🌿`);
+    setTimeout(()=>{
+      status.textContent='Sistema RFID Attivo';
+      sub.textContent='In attesa di un prodotto...';
+    },4000);
+  },1500);
+}
+
+// ── INIT ───────────────────────────────────────────────
+buildBarChart();
+renderInventory(products);
+</script>
+</body>
+</html>
